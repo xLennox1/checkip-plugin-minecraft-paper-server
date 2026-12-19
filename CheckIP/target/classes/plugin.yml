@@ -1,0 +1,41 @@
+name: CheckIP
+version: '2.0.0'
+main: de.checkip.CheckIpPlugin
+api-version: '1.21'
+softdepend: [Vault, LiteBans]
+description: Staff-Werkzeuge - Alt-Check mit Bann- und VPN-Anzeige, Money-Log und Befehls-Log
+commands:
+  checkip:
+    description: Zeigt verknüpfte Accounts (gleiche IP), Banns und VPN/Proxy-Status eines Spielers
+    usage: /<command> <Spielername> | money log <Spieler> [Seite] | cmd log <Spieler> [Seite]
+  moneylog:
+    description: Zeigt die Geld-Bewegungen eines Spielers
+    usage: /<command> <Spielername> [Seite]
+  cmdlog:
+    description: Zeigt die letzten Befehle eines Spielers
+    usage: /<command> <Spielername> [Seite]
+  massban:
+    description: Zeigt Accounts mit gemeinsamer IP und bannt sie nach Bestätigung
+    usage: /<command> <Spielername> | /<command> confirm
+permissions:
+  checkip.use:
+    description: /checkip benutzen
+    default: op
+  checkip.showip:
+    description: IP-Adressen im Chat sehen (zusätzlich muss show-ips in der config aktiv sein)
+    default: op
+  checkip.admin:
+    description: /checkip import und /checkip reload
+    default: op
+  checkip.notify:
+    description: Meldung erhalten, wenn ein Spieler mit VPN/Proxy joint
+    default: op
+  checkip.moneylog:
+    description: /moneylog benutzen
+    default: op
+  checkip.cmdlog:
+    description: /cmdlog benutzen
+    default: op
+  checkip.massban:
+    description: /massban benutzen
+    default: op

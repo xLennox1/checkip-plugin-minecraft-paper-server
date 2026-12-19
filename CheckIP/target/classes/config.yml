@@ -1,0 +1,151 @@
+# ============================================================================
+#  CheckIP - config.yml   (Farbcodes mit &, nach Änderungen: /checkip reload)
+#  Fehlende neue Optionen werden automatisch mit Standardwerten ergänzt.
+# ============================================================================
+
+autosave-seconds: 60
+
+# 1 = nur Accounts, die mit dem Spieler mindestens eine IP teilen.
+# 2 = zusätzlich Accounts, die eine IP mit DIESEN Accounts teilen (mehr Treffer, aber auch mehr Fehlalarme).
+max-depth: 1
+
+# Maximal angezeigte Accounts pro Liste
+max-list: 40
+
+# IP-Adressen im Chat anzeigen? Nur sichtbar mit Permission checkip.showip.
+show-ips: false
+
+# IPs, die nie zum Verknüpfen genutzt werden (z. B. die IP eures Proxys). Loopback (127.x, ::1) wird immer ignoriert.
+ignored-ips: []
+
+bans:
+  # LiteBans (falls installiert) zusätzlich zur normalen Server-Bannliste abfragen
+  litebans: true
+  # Neuen Spieler nur bannen, wenn er eine IP mit einem bereits gebannten Account teilt.
+  # IPs, die unter ignored-ips stehen oder als VPN erkannt wurden, werden nicht verwendet.
+  auto-ban-linked-alts: false
+  auto-ban-reason: "Alt eines gebannten Accounts"
+  mass-ban-reason: "Massenbann durch CheckIP"
+
+# --- VPN/Proxy-Erkennung ---------------------------------------------------------
+# ACHTUNG Datenschutz: Zur Prüfung wird die IP des Spielers an den gewählten Dienst gesendet.
+vpn:
+  enabled: true
+  # IP_API     = ip-api.com. Ohne Key nur per HTTP, 45 Anfragen/Min, nur für nicht-kommerzielle Nutzung.
+  #              Mit api-key (Pro) per HTTPS.
+  # PROXYCHECK = proxycheck.io per HTTPS. Ohne Key 100 Anfragen/Tag, mit kostenlosem Key 1000/Tag.
+  provider: IP_API
+  api-key: ""
+  cache-days: 14              # so lange wird das Ergebnis einer IP gespeichert
+  request-delay-ms: 1500      # Mindestabstand zwischen zwei Anfragen
+  check-on-join: true         # neue IPs beim Join prüfen
+  flag-hosting: true          # Rechenzentrums-/Hosting-IPs wie VPN behandeln
+  flag-mobile: false          # Mobilfunk-IPs wie VPN behandeln (normalerweise nicht sinnvoll)
+  # VPN-IPs teilen sich viele fremde Spieler. Treffer nur über solche IPs werden daher NICHT als sichere
+  # Verknüpfung gewertet, sondern separat als "unsichere Treffer" angezeigt.
+  ignore-vpn-ips-in-links: true
+  show-uncertain: true
+  notify-staff: true          # Team (checkip.notify) informieren, wenn ein Spieler mit VPN/Proxy joint
+  # Bestätigt erkannte VPN-/Proxy-Spieler beim Join automatisch bannen (nur mit enabled + check-on-join).
+  # Erkennung richtet sich nach flag-hosting und flag-mobile; standardmäßig deaktiviert.
+  auto-ban-players: false
+  auto-ban-reason: "VPN/Proxy erkannt"
+
+# --- Money-Log & Befehls-Log -----------------------------------------------------
+logs:
+  page-size: 10
+  max-entries: 200            # so viele neueste Einträge werden pro Abfrage geladen
+  money:
+    enabled: true
+    poll-interval-ticks: 40   # wie oft Kontostände verglichen werden (20 Ticks = 1 Sekunde)
+    min-change: 0.005         # kleinere Änderungen werden ignoriert
+    context-window-ms: 4000   # ein Befehl, der so kurz vor der Änderung lief, wird als Ursache angezeigt
+    retention-days: 90
+  commands:
+    enabled: true
+    retention-days: 30
+    log-cancelled: true       # auch blockierte Befehle (z. B. fehlende Rechte) protokollieren
+    # Diese Befehle werden NIE gespeichert (Passwörter!):
+    ignored: [login, l, register, reg, changepassword, cp, unregister, passwd, password, 2fa, totp, captcha]
+    # Diese Befehle werden ohne Inhalt gespeichert (Privatsphäre, z. B. Privatnachrichten):
+    redacted: [msg, tell, w, whisper, m, t, r, reply]
+  audit:
+    enabled: true
+    retention-days: 180
+
+messages:
+  prefix: "&8[&6CheckIP&8] &7"
+  no-permission: "&cDazu hast du keine Berechtigung."
+  usage: "&cVerwendung: &e/checkip <Spielername>"
+  usage-moneylog: "&cVerwendung: &e/moneylog <Spielername> [Seite]"
+  usage-cmdlog: "&cVerwendung: &e/cmdlog <Spielername> [Seite]"
+  usage-checkip-log: "&cVerwendung: &e/checkip %type% log <Spielername> [Seite]"
+  usage-massban: "&cVerwendung: &e/massban <Spielername> &7(Vorschau), &e/massban exclude <Account>, &e/massban include <Account> &7oder &e/massban confirm"
+  reloaded: "&aKonfiguration neu geladen."
+  logs-disabled: "&cDieses Log ist in der config deaktiviert."
+  unknown-player: "&cFür &e%name% &cgibt es keine Aufzeichnung. &7Erfasst werden nur Spieler, die seit der Installation beigetreten sind (oder per &e/checkip import &7aus den Logs übernommen wurden)."
+  no-ip-data: "&cFür &e%name% &cist noch keine IP gespeichert."
+  header: "&8&m      &r &6CheckIP &8- &e%name% &8&m      "
+  player-line: "&7Account: &f%name% %status%"
+  seen-line: "&7Erster Eintrag: &f%first% &8| &7Zuletzt gesehen: &f%last% &8(%ago%)"
+  ips-line: "&7IPs (&f%count%&7): &f%ips%"
+  vpn-line-yes: "&7VPN/Proxy: &c&lerkannt &8(&f%flagged%&7 von &f%total%&7 IPs&8, &7%info%&8)"
+  vpn-line-no: "&7VPN/Proxy: &anicht erkannt"
+  vpn-line-unknown: "&7VPN/Proxy: &7wird geprüft ... &8(Befehl in ein paar Sekunden erneut ausführen)"
+  vpn-line-off: "&7VPN/Proxy-Prüfung: &8deaktiviert"
+  banned-line: "&7Gebannte Accounts &8(&c%count%&8)&7: &c%names%"
+  banned-none: "&7Gebannte Accounts: &akeine"
+  linked-header: "&7Accounts mit gemeinsamer IP &8(&f%count%&8, davon gebannt: &c%banned%&8)&7:"
+  linked-line: " &8- %name% %status% &7zuletzt: &f%last% &8(%ago%) &8[&7%info%&8]"
+  uncertain-header: "&7Unsichere Treffer &8(nur über VPN/Proxy-IP, &f%count%&8)&7:"
+  uncertain-line: " &8- %name% %status% &7zuletzt: &f%last% &8(%ago%) &8[&7%info%&8]"
+  none: "&aKeine weiteren Accounts mit gemeinsamer IP gefunden."
+  more: "&7... und &f%count% &7weitere (siehe max-list in der config)."
+  online: "&a[online]"
+  offline: "&7[offline]"
+  banned: "&c[gebannt]"
+  info-direct: "%count% gemeinsame IP(s)"
+  info-indirect: "indirekt über %via%"
+  info-vpn: "nur über %count% VPN/Proxy-IP(s)"
+  hover: "&7Klicken: /checkip %name%"
+  now: "jetzt"
+  vpn-notify: "&c[VPN] &e%name% &7nutzt ein VPN/Proxy &8(&7%info%&8) &8- &7Klicken für /checkip"
+  vpn-auto-banned: "&cDu wurdest automatisch gebannt, weil ein VPN/Proxy erkannt wurde: &f%info%"
+  alt-detected: "&eAlt-Erkennung: &f%player% &7teilt eine IP mit &f%count% &7Account(s): &f%accounts% &8- Klicken für /checkip"
+  alt-auto-banned: "&cDu wurdest automatisch gebannt, weil deine IP mit einem bereits gebannten Account geteilt wird: &f%accounts%"
+  massban-no-data: "&cKeine IP-Aufzeichnung für &e%name%&c gefunden."
+  massban-no-links: "&e%name% &7hat keine weiteren bekannten Accounts mit gemeinsamer IP."
+  massban-no-pending: "&cKeine gültige /massban-Vorschau. Starte mit &e/massban <Spielername>&c."
+  massban-preview: "&e/massban Vorschau: &a%selected% ausgewählt: &f%names%&7. &c%excluded% ausgeschlossen: &f%excludedNames%&7. Mit &e/massban exclude <Account> &7schließt du Accounts aus; mit &e/massban include <Account> &7nimmst du sie wieder auf. Bestätige innerhalb von 30 Sekunden mit &e/massban confirm&7."
+  massban-preview-changed: "&eDie Trefferliste hat sich geändert. Ausschlüsse wurden zurückgesetzt; prüfe die neue Vorschau."
+  massban-not-in-preview: "&c%name% gehört nicht zur aktuellen Vorschau."
+  massban-excluded: "&e%name% &7wird vom Massenbann ausgeschlossen."
+  massban-included: "&e%name% &7ist wieder für den Massenbann ausgewählt."
+  massban-already-excluded: "&e%name% &7ist bereits ausgeschlossen."
+  massban-already-included: "&e%name% &7ist bereits ausgewählt."
+  massban-no-selected: "&cEs sind keine Accounts zum Bann ausgewählt. Nimm mindestens einen mit &e/massban include <Account> &cwieder auf."
+  massban-done: "&aMassenbann abgeschlossen. &f%count% &aAccounts neu gebannt."
+  massban-kick: "&cDu wurdest im Rahmen eines IP-Massenbanns gebannt."
+  no-economy: "&cHinweis: Kein Vault-Economy-Plugin gefunden - es werden keine Money-Logs aufgezeichnet."
+  moneylog-header: "&8&m      &r &6Money-Log &8- &e%name% &8(&f%count% &7Einträge&8, Seite &f%page%&7/&f%pages%&8) &8&m      "
+  moneylog-balance: "&7Aktueller Kontostand: &6%balance%"
+  moneylog-empty: "&7Keine Einträge gefunden. &8(Die Aufzeichnung beginnt mit der Installation, Aufbewahrung: %days% Tage.)"
+  moneylog-line: " &8%time% %delta% &8→ &f%balance% &7%context%"
+  ctx-from: "von %other%"
+  ctx-to: "an %other%"
+  ctx-offline: "während offline geändert"
+  cmdlog-header: "&8&m      &r &6Befehls-Log &8- &e%name% &8(&f%count% &7Einträge&8, Seite &f%page%&7/&f%pages%&8) &8&m      "
+  cmdlog-empty: "&7Keine Befehle gefunden. &8(Die Aufzeichnung beginnt mit der Installation, Aufbewahrung: %days% Tage.)"
+  cmdlog-line: " &8%time% &7[%world%] %command% %flag%"
+  cmdlog-hover: "&7Welt: &f%world%\n&7Position: &f%x% %y% %z%\n&7Klicken: Befehl kopieren"
+  cmdlog-blocked: "&8(blockiert)"
+  page-footer: " %prev% &8| &7Seite &f%page%&7/&f%pages% &8| %next%"
+  page-prev: "&a« Zurück"
+  page-prev-off: "&8« Zurück"
+  page-next: "&aWeiter »"
+  page-next-off: "&8Weiter »"
+  import-start: "&7Lese Server-Logs ein ... (kann bei vielen Logs einen Moment dauern)"
+  import-running: "&cEin Import läuft bereits."
+  import-nologs: "&cKein logs-Ordner gefunden."
+  import-failed: "&cImport fehlgeschlagen, Details in der Konsole."
+  import-done: "&aImport fertig: &f%logins% &aLogin-Einträge aus &f%files% &aLog-Dateien übernommen. &7%skipped% Einträge ohne bekannte UUID übersprungen."
